@@ -106,18 +106,6 @@ The release build has them locked so everyone sees the same lore. If you build y
 
 ---
 
-## Build from source
-```
-npm ci
-npm start           # run it
-npm run pack:win    # the shared release (profiles locked)
-npm run pack:author # the author build (profiles editable)
-```
-Needs Node 20 or newer. The whole app is one page, `src/tracker.html`, which `tools/build.js` copies into the program with the fonts bundled.
-
-### Profiles
-The character profiles are built into `src/tracker.html`. Write them in the author build, save a file from **Save & load**, then run `python3 tools/bake.py that-save.json src/tracker.html` to rebuild the built-in set. The release build hides every profile editing control.
-
 ## Contributing
 Issues and pull requests are welcome. Please do not commit game files, sprites or personal save data.
 
