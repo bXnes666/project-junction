@@ -101,8 +101,6 @@ Link the chars folder (**Options → Live from the game**) and they fill in auto
 **I typed a name wrong.**
 **Options → Add fights by text or fix a name.** Enter the wrong name and the correct one; every fight is updated.
 
-**Can I edit the built-in profiles?**
-The release build has them locked so everyone sees the same lore. If you build your own copy (`npm run pack:author`) they stay editable.
 
 ---
 
