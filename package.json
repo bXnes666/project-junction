@@ -1,0 +1,41 @@
+{
+  "name": "project-junction",
+  "productName": "Project Junction",
+  "version": "0.1.0",
+  "description": "Title tracker for CPU vs CPU tournaments in Beyond Jump Ultimate Stars",
+  "main": "main.js",
+  "scripts": {
+    "build": "node tools/build.js",
+    "start": "node tools/build.js && electron .",
+    "pack:win": "node tools/build.js --lock && electron-packager . ProjectJunction --platform=win32 --arch=x64 --out=dist --overwrite --icon=build/icon.ico --ignore=\"^/(src|tools|test|dist|dist-author|node_modules/(?!electron$))\"",
+    "pack:author": "node tools/build.js && electron-packager . ProjectJunction --platform=win32 --arch=x64 --out=dist-author --overwrite --icon=build/icon.ico --ignore=\"^/(src|tools|test|dist|dist-author|node_modules/(?!electron$))\"",
+    "start:locked": "node tools/build.js --lock && electron ."
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/bangers": "^5.3.1",
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/black-ops-one": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/lora": "^5.3.1",
+    "@fontsource/merriweather": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "@fontsource/orbitron": "^5.3.1",
+    "@fontsource/oswald": "^5.3.1",
+    "@fontsource/permanent-marker": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1",
+    "@fontsource/righteous": "^5.3.1",
+    "@fontsource/roboto": "^5.3.1",
+    "@fontsource/russo-one": "^5.3.1",
+    "electron": "^45.8.2"
+  },
+  "junction": {
+    "repo": "bXnes666/project-junction"
+  }
+}
