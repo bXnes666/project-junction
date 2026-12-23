@@ -1,0 +1,33 @@
+name: Build release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Set the version from the tag
+        shell: pwsh
+        run: npm version $($env:GITHUB_REF_NAME.TrimStart('v')) --no-git-tag-version --allow-same-version
+      - run: npm run pack:win
+      - name: Zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/ProjectJunction-win32-x64/* -DestinationPath ProjectJunction-win32-x64.zip
+          Copy-Item dist/ProjectJunction-win32-x64/resources/app.asar app.asar
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ProjectJunction-win32-x64.zip
+            app.asar
+          generate_release_notes: true
