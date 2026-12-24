@@ -2438,6 +2438,43 @@ applyNames();if(ready)render();
     mkb($('lvpath'),'file','Choose bjus-log.jsonl');
     mkb($('lvcharspath'),'dir','Choose the game\u2019s chars folder',()=>{const g=$('lvcharsgo');if(g)g.click()});
   }
+  /* optional logger: a toggle that copies the logger into the game's external/mods folder, or removes it again (the log and all history stay) */
+  const canLogger=()=>!!(desktop&&desktop.logger);
+  const gameDir=()=>{const l=($('lvpath').value||'').trim(),c=($('lvcharspath').value||'').trim().replace(/[\\/]+$/,'');
+    if(l&&/[\\/][^\\/]+$/.test(l))return l.replace(/[\\/][^\\/]+$/,'');if(/[\\/]chars$/i.test(c))return c.replace(/[\\/][^\\/]+$/,'');return ''};
+  const lgRows=new Set();
+  const lgRefreshAll=()=>{lgRows.forEach(r=>{if(!r.row.isConnected){lgRows.delete(r);return}r.refresh()})};
+  function loggerRow(host,idp){
+    if(!canLogger())return;
+    const row=document.createElement('div');row.id=idp+'row';row.style.cssText='margin:12px 0 6px';
+    row.innerHTML='<label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="'+idp+'tog"><b>Logger installed in the game</b></label><p class="mute" id="'+idp+'msg" role="status" style="margin:4px 0 0"></p><button type="button" id="'+idp+'upd" hidden style="margin-top:6px">Update logger</button>';
+    host.append(row);
+    const tog=row.querySelector('input'),m=row.querySelector('p'),upd=row.querySelector('button');
+    const say=t=>{m.textContent=t};
+    async function refresh(){
+      const g=gameDir();upd.hidden=true;
+      if(!g){tog.disabled=true;tog.checked=false;say('Choose the log file or the chars folder first, so Project Junction knows where the game is.');return}
+      try{const st=await desktop.logger.status(g);tog.disabled=false;tog.checked=st.installed&&st.ours;
+        if(st.installed&&!st.ours)say('A different file with this name is already in the mods folder. Project Junction will not touch it.');
+        else if(st.installed){say(st.outdated?'Installed, but a newer logger is available.':'Installed. Switch it off before playing online: that also takes the log files out of the game folder and keeps them safe here. Switch it on again to put them back.');upd.hidden=!st.outdated}
+        else say(st.kept?'Not installed. Your earlier log and history are kept safe by Project Junction and go back into the game when you switch this on. It takes effect the next time the game starts.':'Not installed. Switch on to copy it into the game (external/mods). It takes effect the next time the game starts.')}
+      catch(e){tog.disabled=true;tog.checked=false;say(String(e&&e.message||e).slice(0,200))}
+    }
+    tog.onchange=async()=>{const want=tog.checked,g=gameDir();tog.disabled=true;
+      try{if(want){const r=await desktop.logger.install(g);say((r.restored&&r.restored.length?'Installed, and your earlier log was put back. ':'Installed. ')+'It starts logging the next time the game starts.')}
+        else{const wasRunning=running;if(wasRunning)stop();const r=await desktop.logger.remove(g);say('Removed'+(r.stashed&&r.stashed.length?', and the log files were moved out of the game folder, so it is back to how it was.':'.')+' Your history is kept safe by Project Junction and comes back when you switch this on.'+(wasRunning?' Watching was stopped.':'')+' It takes effect the next time the game starts.')}
+        lgRows.forEach(r=>{if(r.row!==row&&r.row.isConnected)r.refresh()})}
+      catch(e){tog.checked=!want;say(String(e&&e.message||e).slice(0,200))}
+      finally{tog.disabled=false}};
+    upd.onclick=async()=>{try{await desktop.logger.install(gameDir());say('Updated. It takes effect the next time the game starts.');upd.hidden=true}catch(e){say(String(e&&e.message||e).slice(0,200))}};
+    const ent={row,refresh};lgRows.add(ent);refresh();return ent;
+  }
+  if(canLogger()){
+    const h=document.createElement('div');h.id='lgopt';(document.getElementById('lvpathbrowse')||$('lvpath')).insertAdjacentElement('afterend',h);
+    loggerRow(h,'lgo');
+    $('lvpath').addEventListener('change',lgRefreshAll);$('lvcharspath').addEventListener('change',lgRefreshAll);
+    window.addEventListener('focus',lgRefreshAll);
+  }
   const completeLines=text=>text.split('\n').slice(0,-1).map(x=>x.trim()).filter(Boolean);
   const nm=n=>{n=String(n==null?'':n).trim().replace(/\s+/g,' ');return !n||n==='?'?'':canon(n)};
   const rawOk=o=>{const w=String(o.winner||'').trim(),l=String(o.loser||'').trim();return w&&l&&w!=='?'&&l!=='?'&&k(w)!==k(l)};
@@ -2837,12 +2874,12 @@ applyNames();if(ready)render();
         b.onclick=async()=>{const p=await browse(kind,inp.value.trim(),title);if(p){inp.value=p;wm('')}};W('wizbody').append(b)}};
     const steps=[
       {title:'Step 1 of 3: Game log',text:'This is the file the game\u2019s logger writes after every fight. Project Junction reads it to record fights.',act:'Check the file',
-        init(){mk($('lvpath').value,'Path to bjus-log.jsonl','file','Choose bjus-log.jsonl')},
+        init(){mk($('lvpath').value,'Path to bjus-log.jsonl','file','Choose bjus-log.jsonl');const h=document.createElement('div');W('wizbody').append(h);loggerRow(h,'wzl');inp.addEventListener('change',()=>{if(!$('lvpath').disabled)$('lvpath').value=inp.value.trim();lgRefreshAll()})},
         async run(){
           if(!$('lvpath').disabled)$('lvpath').value=inp.value.trim()||$('lvpath').value;
           if(!(await allowed(true))){wm('The app needs file access. Allow full access in the app\u2019s Permissions, then try again.');return}
           try{await desktop.fs.stat(path());lset(PKEY,path());wm('\u2713 Found the log file.')}
-          catch(e){wm('The log file isn\u2019t there yet. That\u2019s fine if you haven\u2019t played with the logger installed. You can still continue.')}
+          catch(e){wm('No fights have been logged yet. That is normal: press Start watching on the last step, then play a fight. You can continue.')}
         }},
       {title:'Step 2 of 3: Headshots and sprites',text:'Point to the game\u2019s chars folder so Project Junction can read names, headshots and sprites. It is remembered for next time. You can skip this and do it later.',act:'Load chars folder',
         init(){mk($('lvcharspath').value,'Path to the chars folder','dir','Choose the game\u2019s chars folder')},

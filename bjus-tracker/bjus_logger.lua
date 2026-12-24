@@ -1,4 +1,5 @@
 -- BJUS Title Tracker logger v1 -- Project: Junction
+-- bjus_logger version 2
 -- Writes bjus-log.jsonl (in the folder Ikemen GO runs from). One JSON object per line:
 --   fight_start {p1,p2}
 --   round_end   {round,winnerSide,winner,p1,p2}     winnerSide 1/2, or 0 for a draw
@@ -6,6 +7,8 @@
 --   roster      {char,name,displayname,def}   (in bjus-roster.jsonl, rewritten once per launch: the game's names for every character)
 -- "rounds" is a string from the WINNER's view: w = winner took the round, l = loser took it, d = draw.
 local LOG = 'bjus-log.jsonl'
+-- Create the (empty) log as soon as the game starts, so the tracker can find it before the first fight.
+do local f0 = io.open(LOG, 'a'); if f0 then f0:close() end end
 local names = {'?','?'}
 local lastRS, lastState = false, -1
 local results = {}      -- per-round winner side for the fight in progress

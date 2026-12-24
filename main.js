@@ -3,7 +3,10 @@ const path = require('path');
 const fs = require('fs/promises');
 const api = require('./lib/api');
 const { makeUpdater } = require('./lib/updater');
+const { makeLogger } = require('./lib/logger');
 const pkg = require('./package.json');
+let loggerObj = null;
+const logger = new Proxy({}, { get: (_t, k) => { if (!loggerObj) loggerObj = makeLogger(path.join(__dirname, 'app', 'bjus_logger.lua'), process.env.JUNCTION_TEST_STASH || path.join(app.getPath('userData'), 'logger-stash')); return loggerObj[k]; } });
 let channel = { locked: false }; try { channel = require('./app/channel.json'); } catch (e) {}
 const testBase = process.env.JUNCTION_TEST_BASE || ''; // tests only: point the updater at a local server
 let updater = null;
@@ -71,6 +74,9 @@ const handlers = {
   'window.getBounds': () => win.getBounds(),
   'window.setBounds': b => { if (win) win.setBounds(b); },
   'app.setIcon': u => { try { if (win) win.setIcon(nativeImage.createFromDataURL(u)); } catch (e) {} return { written: false }; },
+  'logger.status': g => logger.status(g),
+  'logger.install': g => logger.install(g),
+  'logger.remove': g => logger.remove(g),
   'dialog.open': async (o) => {
     o = o || {};
     if (process.env.JUNCTION_TEST_PICK) return process.env.JUNCTION_TEST_PICK;

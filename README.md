@@ -29,9 +29,10 @@ Open Project Junction, type who is fighting, press who won. That is the whole th
 ### 2. Automatic: the tracker records fights for you
 For local CPU tournaments. A small logger in the game writes a line after each fight, and Project Junction reads it and records the result as it happens.
 
-- Copy `bjus-tracker/bjus_logger.lua` (it is in the download zip and in this repo) into the game's `external/mods/` folder. Steps are in `bjus-tracker/README.txt`.
-- Play. The game creates `bjus-log.jsonl` by itself after the first fight, in the folder it runs from.
-- In the app, press **Start watching**.
+- In the app, open **Options → Live from the game** (or the setup guide), choose your log file or chars folder with **Browse…**, and switch on **Logger installed in the game**. Project Junction copies the logger into the game's `external/mods/` folder for you. (You can also copy `bjus-tracker/bjus_logger.lua` there by hand.)
+- Start the game. It creates `bjus-log.jsonl` when it launches, in the folder it runs from.
+- In the app, press **Start watching**, then play. Fights fill in by themselves.
+- **Going online?** Switch the same toggle off. The logger file is removed, and the two files it writes (`bjus-log.jsonl` and `bjus-roster.jsonl`) are moved out of the game folder into Project Junction's own storage, so the game folder is back to how it was. Your fight history is kept safe. Switch the toggle on again and everything is put back. The change takes effect the next time the game starts.
 - This is optional and only for people who want hands-free tracking. Skip it any time and keep typing results in.
 
 You can switch between the two whenever you like. The data is the same either way.
@@ -91,10 +92,10 @@ Seven built-in themes, plus your own: pick colors and fonts, or use the Advanced
 No. The logger only exists to save you typing. Manual mode needs no files in the game folder.
 
 **Will it affect online play?**
-Manual mode changes nothing in the game, so there is nothing to detect or conflict. If you use the optional logger, check the rules of the server you play on.
+Manual mode changes nothing in the game, so there is nothing to detect or conflict. If you use the optional logger, switch it off before you play online (**Options → Live from the game**) and check the rules of the server you play on.
 
 **Does it change or read my game?**
-It never edits the game. The only things it reads, and only if you point it at them, are the logger's log file and the chars folder, both read-only. Everything it saves goes to its own storage and its own `backups` folder.
+It never edits the game on its own. The one exception is the optional logger toggle: when you switch it on it copies a single file, `bjus_logger.lua`, into the game's `external/mods/` folder, and when you switch it off it removes that same file and moves the log and roster files it wrote out of the game folder into its own storage (switching on moves them back). It will not touch any other file. Otherwise the only things it reads, and only if you point it at them, are the logger's log file and the chars folder, both read-only. Everything it saves goes to its own storage and its own `backups` folder.
 
 **My fighter has no headshot.**
 Link the chars folder (**Options → Live from the game**) and they fill in automatically, or choose art for that fighter by hand in **Options → Headshots**.

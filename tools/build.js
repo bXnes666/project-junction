@@ -34,6 +34,7 @@ if (process.argv.includes('--lock')) {
   html = html.replace(mark, '/*@LOCKED*/true/*@END*/');
   console.log('Building the LOCKED release');
 } else console.log('Building the AUTHOR version (profiles editable)');
+fs.copyFileSync(path.join(root, 'bjus-tracker', 'bjus_logger.lua'), path.join(out, 'bjus_logger.lua'));
 fs.writeFileSync(path.join(out, 'index.html'), html);
 fs.writeFileSync(path.join(out, 'channel.json'), JSON.stringify({ locked: process.argv.includes('--lock') }));
 console.log('built app/index.html', html.length, 'bytes');
