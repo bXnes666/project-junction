@@ -71,6 +71,18 @@ const handlers = {
   'window.getBounds': () => win.getBounds(),
   'window.setBounds': b => { if (win) win.setBounds(b); },
   'app.setIcon': u => { try { if (win) win.setIcon(nativeImage.createFromDataURL(u)); } catch (e) {} return { written: false }; },
+  'dialog.open': async (o) => {
+    o = o || {};
+    if (process.env.JUNCTION_TEST_PICK) return process.env.JUNCTION_TEST_PICK;
+    const dir = o.kind === 'dir';
+    const r = await dialog.showOpenDialog(win, {
+      title: String(o.title || (dir ? 'Choose a folder' : 'Choose a file')),
+      defaultPath: o.defaultPath ? String(o.defaultPath) : undefined,
+      properties: [dir ? 'openDirectory' : 'openFile'],
+      filters: dir ? undefined : [{ name: 'Log files', extensions: ['jsonl', 'json', 'txt'] }, { name: 'All files', extensions: ['*'] }],
+    });
+    return (r.canceled || !r.filePaths[0]) ? null : r.filePaths[0];
+  },
   'downloads.save': async ({ filename, data }) => {
     const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('downloads'), String(filename || 'save.json')) });
     if (r.canceled || !r.filePath) { const e = new Error('declined'); e.code = 'declined'; throw e; }

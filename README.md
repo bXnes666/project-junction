@@ -29,7 +29,8 @@ Open Project Junction, type who is fighting, press who won. That is the whole th
 ### 2. Automatic: the tracker records fights for you
 For local CPU tournaments. A small logger in the game writes a line after each fight, and Project Junction reads it and records the result as it happens.
 
-- Copy the `bjus-tracker` logger folder into the game's `external/mods/` folder. (The setup guide in the app walks you through it.)
+- Copy `bjus-tracker/bjus_logger.lua` (it is in the download zip and in this repo) into the game's `external/mods/` folder. Steps are in `bjus-tracker/README.txt`.
+- Play. The game creates `bjus-log.jsonl` by itself after the first fight, in the folder it runs from.
 - In the app, press **Start watching**.
 - This is optional and only for people who want hands-free tracking. Skip it any time and keep typing results in.
 
@@ -101,8 +102,22 @@ Link the chars folder (**Options → Live from the game**) and they fill in auto
 **I typed a name wrong.**
 **Options → Add fights by text or fix a name.** Enter the wrong name and the correct one; every fight is updated.
 
+**Can I edit the built-in profiles?**
+The release build has them locked so everyone sees the same lore. If you build your own copy (`npm run pack:author`) they stay editable.
 
 ---
+
+## Build from source
+```
+npm ci
+npm start           # run it
+npm run pack:win    # the shared release (profiles locked)
+npm run pack:author # the author build (profiles editable)
+```
+Needs Node 20 or newer. The whole app is one page, `src/tracker.html`, which `tools/build.js` copies into the program with the fonts bundled.
+
+### Profiles
+The character profiles are built into `src/tracker.html`. Write them in the author build, save a file from **Save & load**, then run `python3 tools/bake.py that-save.json src/tracker.html` to rebuild the built-in set. The release build hides every profile editing control.
 
 ## Contributing
 Issues and pull requests are welcome. Please do not commit game files, sprites or personal save data.

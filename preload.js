@@ -33,6 +33,7 @@ const desktop = {
     info: () => call('update.info'), check: () => call('update.check'), download: a => call('update.download', a),
     apply: () => call('update.apply'), pack: () => call('update.pack'),
   },
+  dialog: { open: o => call('dialog.open', o) },
   app: { dock: { setIcon: u => call('app.setIcon', u) } },
 };
 const downloads = { save: o => call('downloads.save', o) };
