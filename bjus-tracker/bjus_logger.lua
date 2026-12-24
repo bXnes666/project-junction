@@ -1,5 +1,5 @@
 -- BJUS Title Tracker logger v1 -- Project: Junction
--- bjus_logger version 2
+-- bjus_logger version 3
 -- Writes bjus-log.jsonl (in the folder Ikemen GO runs from). One JSON object per line:
 --   fight_start {p1,p2}
 --   round_end   {round,winnerSide,winner,p1,p2}     winnerSide 1/2, or 0 for a draw
@@ -9,6 +9,21 @@
 local LOG = 'bjus-log.jsonl'
 -- Create the (empty) log as soon as the game starts, so the tracker can find it before the first fight.
 do local f0 = io.open(LOG, 'a'); if f0 then f0:close() end end
+
+-- Off switch: Project Junction removes this file to turn logging off. A copy already loaded in a running game then
+-- goes quiet by itself (it never writes or re-creates the log files once its own file is gone).
+local SELF = nil
+do
+	local ok, src = pcall(function() return debug.getinfo(1, 'S').source end)
+	if ok and type(src) == 'string' and src:sub(1, 1) == '@' then SELF = src:sub(2) end
+end
+local function alive()
+	if not SELF then return true end
+	local f = io.open(SELF, 'r')
+	if f then f:close() return true end
+	return false
+end
+if not alive() then SELF = nil end -- cannot see our own file from here: never switch ourselves off
 local names = {'?','?'}
 local lastRS, lastState = false, -1
 local results = {}      -- per-round winner side for the fight in progress
@@ -20,6 +35,7 @@ local function val(v)
 	return '"' .. esc(v) .. '"'
 end
 local function write(t, order)
+	if not alive() then return end
 	local parts = {}
 	for _, k in ipairs(order) do parts[#parts+1] = '"' .. k .. '":' .. val(t[k]) end
 	local f = io.open(LOG, 'a')
@@ -59,6 +75,7 @@ end
 local rosterDone = false
 local function dumpRoster()
 	if rosterDone then return end
+	if not alive() then return end
 	if type(main) ~= 'table' or type(main.t_selChars) ~= 'table' or #main.t_selChars == 0 then return end
 	rosterDone = true
 	local f = io.open('bjus-roster.jsonl', 'w')

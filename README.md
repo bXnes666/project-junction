@@ -29,13 +29,12 @@ Open Project Junction, type who is fighting, press who won. That is the whole th
 ### 2. Automatic: the tracker records fights for you
 For local CPU tournaments. A small logger in the game writes a line after each fight, and Project Junction reads it and records the result as it happens.
 
-- In the app, open **Options → Live from the game** (or the setup guide), choose your log file or chars folder with **Browse…**, and switch on **Logger installed in the game**. Project Junction copies the logger into the game's `external/mods/` folder for you. (You can also copy `bjus-tracker/bjus_logger.lua` there by hand.)
-- Start the game. It creates `bjus-log.jsonl` when it launches, in the folder it runs from.
-- In the app, press **Start watching**, then play. Fights fill in by themselves.
-- **Going online?** Switch the same toggle off. The logger file is removed, and the two files it writes (`bjus-log.jsonl` and `bjus-roster.jsonl`) are moved out of the game folder into Project Junction's own storage, so the game folder is back to how it was. Your fight history is kept safe. Switch the toggle on again and everything is put back. The change takes effect the next time the game starts.
-- This is optional and only for people who want hands-free tracking. Skip it any time and keep typing results in.
-
-You can switch between the two whenever you like. The data is the same either way.
+- On the **Fight** screen, press **Start watching**. That is the only button you need. The first time, it asks you to choose your game folder (the one with the game and its `chars` folder). Then it copies the logger into the game's `external/mods/` folder, loads your headshots and starts watching. The setup guide offers the same thing the first time you open the program.
+- If the game was already open, restart it once. Then play: fights fill in by themselves. (The game creates `bjus-log.jsonl` when it starts.)
+- **Stop watching** pauses the tracker and also removes the logger. The logger file is deleted, and the two files it writes (`bjus-log.jsonl` and `bjus-roster.jsonl`) are moved out of the game folder into Project Junction's own storage, so the game folder is back to how it was and ready for online play. Your fight history is kept safe, and **Start watching** puts everything back. If the game happens to be open when you press Stop, the logger already loaded in it goes quiet by itself and won't recreate any files; restart the game before going online to be safe.
+- Closing Project Junction while it is watching leaves the logger installed. Before playing online, open the program and press Stop watching.
+- Fights played while you were stopped (with the logger off) are not recorded, so type those in or add them later.
+- Prefer to do it by hand? Copy `bjus-tracker/bjus_logger.lua` (it is in the download zip and in this repo) into `external/mods/`. The same on/off switch is also in **Options → Live from the game**.
 
 ---
 
