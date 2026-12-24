@@ -23,6 +23,7 @@ jobs:
       - name: Zip
         shell: pwsh
         run: |
+          Copy-Item -Recurse bjus-tracker dist/ProjectJunction-win32-x64/bjus-tracker
           Compress-Archive -Path dist/ProjectJunction-win32-x64/* -DestinationPath ProjectJunction-win32-x64.zip
           Copy-Item dist/ProjectJunction-win32-x64/resources/app.asar app.asar
       - uses: softprops/action-gh-release@v2
